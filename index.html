@@ -2,147 +2,186 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Reward Ads</title>
-    
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adsovio Rewards</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <script src="https://ad.gigapub.tech/script?id=1872"></script>
 
     <style>
-        /* Automatically adapt to Telegram's native theme colors */
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--tg-theme-bg-color, #ffffff);
-            color: var(--tg-theme-text-color, #000000);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            height: 100vh;
-            margin: 0;
-            user-select: none;
+        body { font-family: 'Inter', sans-serif; }
+        .glass-panel {
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
         }
-
-        .container {
-            text-align: center;
-            padding: 30px;
-            border-radius: 16px;
-            background-color: var(--tg-theme-secondary-bg-color, #f0f0f0);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-            width: 80%;
-            max-width: 350px;
-        }
-
-        h2 {
-            margin-top: 0;
-        }
-
-        .stats-box {
-            font-size: 18px;
-            margin: 20px 0;
-            padding: 15px;
-            background-color: var(--tg-theme-bg-color, #ffffff);
-            border-radius: 12px;
-            border: 1px solid var(--tg-theme-hint-color, #cccccc);
-        }
-
-        .stats-box span {
-            font-size: 24px;
-            font-weight: bold;
-            color: var(--tg-theme-button-color, #3390ec);
-            display: block;
-            margin-top: 5px;
-        }
-
-        button {
-            background-color: var(--tg-theme-button-color, #3390ec);
-            color: var(--tg-theme-button-text-color, #ffffff);
-            border: none;
-            padding: 14px 24px;
-            font-size: 16px;
-            font-weight: 600;
-            border-radius: 10px;
-            cursor: pointer;
-            width: 100%;
-            transition: opacity 0.2s;
-        }
-
-        button:active {
-            opacity: 0.8;
-        }
-
-        button:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
+        /* Make SweetAlert2 fit the dark theme */
+        div:where(.swal2-container) div:where(.swal2-popup) {
+            background-color: #111;
+            color: #fff;
+            border: 1px solid #333;
         }
     </style>
 </head>
-<body>
+<body class="bg-black min-h-screen flex items-center justify-center p-4 selection:bg-indigo-900 text-white">
 
-    <div class="container">
-        <h2>Watch & Earn</h2>
+    <div class="w-full max-w-md bg-[#0a0a0a] rounded-3xl shadow-2xl overflow-hidden border border-gray-800 transition-all duration-300">
         
-        <div class="stats-box">
-            Total Ads Watched
-            <span id="ad-counter">0</span>
+        <div class="bg-black p-6 text-center relative overflow-hidden border-b border-gray-800">
+            <div class="absolute top-0 left-0 w-full h-full opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
+            <h1 class="text-2xl font-bold text-white relative z-10">Adsovio Demo</h1>
+            <p class="text-gray-400 text-sm mt-1 relative z-10">Watch ads & earn real money</p>
         </div>
 
-        <button id="watch-btn">Watch Now</button>
+        <div class="p-6 space-y-6">
+            
+            <div class="bg-[#111111] border border-gray-800 rounded-2xl p-5 text-white shadow-lg transform transition hover:scale-[1.02]">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-xs font-medium text-gray-400 uppercase tracking-wider">Total Balance</p>
+                        <h2 class="text-3xl font-bold mt-1 text-white" id="balanceDisplay">৳0.00</h2>
+                    </div>
+                    <div class="h-10 w-10 bg-gray-800 rounded-full flex items-center justify-center backdrop-blur-sm border border-gray-700">
+                        <i class="fa-solid fa-wallet text-lg text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div class="bg-[#111111] p-4 rounded-xl border border-gray-800 text-center">
+                    <p class="text-gray-400 text-xs font-medium mb-1">Ads Watched</p>
+                    <p class="text-xl font-bold text-white" id="pointsDisplay">0</p>
+                </div>
+                <div class="bg-[#111111] p-4 rounded-xl border border-gray-800 text-center flex flex-col items-center justify-center">
+                    <p class="text-gray-400 text-xs font-medium mb-1">Status</p>
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-green-900/30 text-green-400 text-xs font-bold border border-green-900/50">
+                        <span class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span>
+                        Active
+                    </div>
+                </div>
+            </div>
+
+            <button id="adBtn" class="group w-full bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold py-4 px-6 rounded-xl transition-all duration-200 shadow-md hover:shadow-lg flex items-center justify-center gap-3 disabled:opacity-70 disabled:cursor-not-allowed">
+                <span class="group-hover:scale-110 transition-transform duration-200">
+                    <i class="fa-solid fa-play-circle text-xl"></i>
+                </span>
+                <span id="btnText">Watch Video Ad</span>
+            </button>
+        </div>
+        
+        <div class="bg-[#0a0a0a] p-4 text-center border-t border-gray-800">
+            <p class="text-xs text-gray-500">Powered by Giga Pub SDK</p>
+        </div>
     </div>
 
     <script>
-        // Initialize Telegram Mini App
-        const tg = window.Telegram.WebApp;
-        tg.expand(); // Expands the mini app to take up the full screen height
-        tg.ready();
+        // --- Configuration ---
+        const CONFIG = {
+            rewardAmount: 0.008, // Amount per ad
+            storageKeyPoints: 'adsovio_points',
+            storageKeyBalance: 'adsovio_balance'
+        };
 
-        // DOM Elements
-        const watchBtn = document.getElementById('watch-btn');
-        const counterDisplay = document.getElementById('ad-counter');
+        // --- State Management ---
+        const state = {
+            points: parseInt(localStorage.getItem(CONFIG.storageKeyPoints)) || 0,
+            balance: parseFloat(localStorage.getItem(CONFIG.storageKeyBalance)) || 0.00
+        };
 
-        // Load saved ad count from local storage (or set to 0 if it's the first time)
-        // If you are using a backend (like MongoDB/Supabase), you'd fetch this from your DB instead.
-        let totalAds = parseInt(localStorage.getItem('totalAdsWatched')) || 0;
-        counterDisplay.innerText = totalAds;
+        // --- DOM Elements ---
+        const ui = {
+            balance: document.getElementById('balanceDisplay'),
+            points: document.getElementById('pointsDisplay'),
+            btn: document.getElementById('adBtn'),
+            btnText: document.getElementById('btnText')
+        };
 
-        // Button Click Handler
-        watchBtn.addEventListener('click', () => {
-            // Disable button to prevent spam clicking while ad loads
-            watchBtn.disabled = true;
-            watchBtn.innerText = "Loading Ad...";
+        // --- Core Functions ---
+        function updateDisplay() {
+            ui.points.textContent = state.points;
+            ui.balance.textContent = '৳' + state.balance.toFixed(2);
+        }
 
-            // Check if the Giga ad script successfully loaded
-            if (typeof window.showGiga === 'function') {
-                window.showGiga()
-                    .then(() => {
-                        // Reward Logic: User successfully watched the ad
-                        totalAds++;
-                        counterDisplay.innerText = totalAds;
-                        
-                        // Save progress locally (or send an API request to your backend to update user stats)
-                        localStorage.setItem('totalAdsWatched', totalAds);
-                        
-                        tg.HapticFeedback.notificationOccurred('success'); // Add a nice vibration on success
-                    })
-                    .catch(e => {
-                        // Error Logic: User closed ad early or ad failed to load
-                        console.error("Ad Error:", e);
-                        tg.showAlert("Ad failed to load or was closed early.");
-                        tg.HapticFeedback.notificationOccurred('error');
-                    })
-                    .finally(() => {
-                        // Reset button state regardless of success or failure
-                        watchBtn.disabled = false;
-                        watchBtn.innerText = "Watch Now";
-                    });
+        function saveState() {
+            localStorage.setItem(CONFIG.storageKeyPoints, state.points);
+            localStorage.setItem(CONFIG.storageKeyBalance, state.balance.toFixed(2));
+        }
+
+        function setLoading(isLoading) {
+            if (isLoading) {
+                ui.btn.disabled = true;
+                ui.btnText.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Loading Ad...';
             } else {
-                console.error("Giga ad script is not defined.");
-                tg.showAlert("Ad network is currently unavailable. Please try again later.");
-                watchBtn.disabled = false;
-                watchBtn.innerText = "Watch Now";
+                ui.btn.disabled = false;
+                ui.btnText.textContent = 'Watch Next Ad';
+            }
+        }
+
+        function handleReward() {
+            state.points += 1;
+            state.balance += CONFIG.rewardAmount;
+            
+            saveState();
+            updateDisplay();
+
+            // Success Alert
+            const Toast = Swal.mixin({
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true,
+                background: '#111',
+                color: '#fff',
+                didOpen: (toast) => {
+                    toast.addEventListener('mouseenter', Swal.stopTimer)
+                    toast.addEventListener('mouseleave', Swal.resumeTimer)
+                }
+            });
+
+            Toast.fire({
+                icon: 'success',
+                title: 'Reward added successfully!'
+            });
+        }
+
+        // --- Event Listeners ---
+        ui.btn.addEventListener('click', async () => {
+            // Check if Giga SDK is loaded
+            if (typeof window.showGiga !== 'function') {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'SDK Error',
+                    text: 'Ad network is not ready yet. Please check your internet.',
+                    confirmButtonColor: '#4f46e5'
+                });
+                return;
+            }
+
+            setLoading(true);
+
+            try {
+                await window.showGiga(); // Show Giga Ad
+                handleReward(); // Give Reward if successful
+            } catch (error) {
+                console.error("Ad Error:", error);
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Ad Skipped/Failed',
+                    text: 'You must watch the full ad to get rewards.',
+                    confirmButtonColor: '#f59e0b'
+                });
+            } finally {
+                setLoading(false);
             }
         });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', updateDisplay);
+
     </script>
 </body>
 </html>
