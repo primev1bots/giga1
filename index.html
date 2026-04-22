@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Reward Ads</title>
+    
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    
+    <script src="https://ad.gigapub.tech/script?id=1872"></script>
+
+    <style>
+        /* Automatically adapt to Telegram's native theme colors */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--tg-theme-bg-color, #ffffff);
+            color: var(--tg-theme-text-color, #000000);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            user-select: none;
+        }
+
+        .container {
+            text-align: center;
+            padding: 30px;
+            border-radius: 16px;
+            background-color: var(--tg-theme-secondary-bg-color, #f0f0f0);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 80%;
+            max-width: 350px;
+        }
+
+        h2 {
+            margin-top: 0;
+        }
+
+        .stats-box {
+            font-size: 18px;
+            margin: 20px 0;
+            padding: 15px;
+            background-color: var(--tg-theme-bg-color, #ffffff);
+            border-radius: 12px;
+            border: 1px solid var(--tg-theme-hint-color, #cccccc);
+        }
+
+        .stats-box span {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--tg-theme-button-color, #3390ec);
+            display: block;
+            margin-top: 5px;
+        }
+
+        button {
+            background-color: var(--tg-theme-button-color, #3390ec);
+            color: var(--tg-theme-button-text-color, #ffffff);
+            border: none;
+            padding: 14px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            transition: opacity 0.2s;
+        }
+
+        button:active {
+            opacity: 0.8;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Watch & Earn</h2>
+        
+        <div class="stats-box">
+            Total Ads Watched
+            <span id="ad-counter">0</span>
+        </div>
+
+        <button id="watch-btn">Watch Now</button>
+    </div>
+
+    <script>
+        // Initialize Telegram Mini App
+        const tg = window.Telegram.WebApp;
+        tg.expand(); // Expands the mini app to take up the full screen height
+        tg.ready();
+
+        // DOM Elements
+        const watchBtn = document.getElementById('watch-btn');
+        const counterDisplay = document.getElementById('ad-counter');
+
+        // Load saved ad count from local storage (or set to 0 if it's the first time)
+        // If you are using a backend (like MongoDB/Supabase), you'd fetch this from your DB instead.
+        let totalAds = parseInt(localStorage.getItem('totalAdsWatched')) || 0;
+        counterDisplay.innerText = totalAds;
+
+        // Button Click Handler
+        watchBtn.addEventListener('click', () => {
+            // Disable button to prevent spam clicking while ad loads
+            watchBtn.disabled = true;
+            watchBtn.innerText = "Loading Ad...";
+
+            // Check if the Giga ad script successfully loaded
+            if (typeof window.showGiga === 'function') {
+                window.showGiga()
+                    .then(() => {
+                        // Reward Logic: User successfully watched the ad
+                        totalAds++;
+                        counterDisplay.innerText = totalAds;
+                        
+                        // Save progress locally (or send an API request to your backend to update user stats)
+                        localStorage.setItem('totalAdsWatched', totalAds);
+                        
+                        tg.HapticFeedback.notificationOccurred('success'); // Add a nice vibration on success
+                    })
+                    .catch(e => {
+                        // Error Logic: User closed ad early or ad failed to load
+                        console.error("Ad Error:", e);
+                        tg.showAlert("Ad failed to load or was closed early.");
+                        tg.HapticFeedback.notificationOccurred('error');
+                    })
+                    .finally(() => {
+                        // Reset button state regardless of success or failure
+                        watchBtn.disabled = false;
+                        watchBtn.innerText = "Watch Now";
+                    });
+            } else {
+                console.error("Giga ad script is not defined.");
+                tg.showAlert("Ad network is currently unavailable. Please try again later.");
+                watchBtn.disabled = false;
+                watchBtn.innerText = "Watch Now";
+            }
+        });
+    </script>
+</body>
+</html>
